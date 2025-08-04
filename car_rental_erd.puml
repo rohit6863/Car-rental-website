@@ -1,0 +1,148 @@
+@startuml Car Rental System ERD
+
+' Styling
+skinparam class {
+    BackgroundColor White
+    ArrowColor Black
+    BorderColor Black
+}
+
+entity "Users" as users {
+    *id : int <<PK>>
+    --
+    FullName : varchar(120)
+    EmailId : varchar(100)
+    Password : varchar(100)
+    ContactNo : char(11)
+    dob : varchar(100)
+    Address : varchar(255)
+    City : varchar(100)
+    Country : varchar(100)
+    RegDate : timestamp
+    UpdationDate : timestamp
+}
+
+entity "Vehicles" as vehicles {
+    *id : int <<PK>>
+    --
+    VehiclesTitle : varchar(150)
+    *VehiclesBrand : int <<FK>>
+    VehiclesOverview : longtext
+    PricePerDay : int
+    FuelType : varchar(100)
+    ModelYear : int
+    SeatingCapacity : int
+    Vimage1 : varchar(120)
+    Vimage2 : varchar(120)
+    Vimage3 : varchar(120)
+    Vimage4 : varchar(120)
+    Vimage5 : varchar(120)
+    AirConditioner : int
+    PowerDoorLocks : int
+    AntiLockBrakingSystem : int
+    BrakeAssist : int
+    PowerSteering : int
+}
+
+entity "Brands" as brands {
+    *id : int <<PK>>
+    --
+    BrandName : varchar(120)
+    CreationDate : timestamp
+    UpdationDate : timestamp
+}
+
+entity "Bookings" as bookings {
+    *id : int <<PK>>
+    --
+    *userEmail : varchar(100) <<FK>>
+    *VehicleId : int <<FK>>
+    FromDate : varchar(20)
+    ToDate : varchar(20)
+    message : varchar(255)
+    Status : int
+    PostingDate : timestamp
+}
+
+entity "Payments" as payments {
+    *id : int <<PK>>
+    --
+    *booking_id : int <<FK>>
+    payment_method : varchar(50)
+    transaction_id : varchar(100)
+    amount : decimal(10,2)
+    payment_status : varchar(20)
+    payment_date : timestamp
+}
+
+entity "Receipts" as receipts {
+    *id : int <<PK>>
+    --
+    *booking_id : int <<FK>>
+    *payment_id : int <<FK>>
+    receipt_number : varchar(50)
+    total_amount : decimal(10,2)
+    rental_days : int
+    generation_date : timestamp
+}
+
+entity "Admin" as admin {
+    *id : int <<PK>>
+    --
+    UserName : varchar(100)
+    Password : varchar(100)
+    updationDate : timestamp
+}
+
+entity "ContactUsInfo" as contactinfo {
+    *id : int <<PK>>
+    --
+    Address : tinytext
+    EmailId : varchar(255)
+    ContactNo : char(11)
+}
+
+entity "ContactUsQuery" as contactquery {
+    *id : int <<PK>>
+    --
+    name : varchar(100)
+    EmailId : varchar(120)
+    ContactNumber : char(11)
+    Message : longtext
+    PostingDate : timestamp
+    status : int
+}
+
+entity "Pages" as pages {
+    *id : int <<PK>>
+    --
+    PageName : varchar(255)
+    type : varchar(255)
+    detail : longtext
+}
+
+' User Relationships
+users ||--o{ bookings : makes
+users ||--o{ contactquery : submits
+
+' Vehicle Relationships
+vehicles ||--o{ bookings : involves
+brands ||--o{ vehicles : has
+
+' Booking and Payment Relationships
+bookings ||--o| payments : has
+bookings ||--o| receipts : generates
+payments ||--o| receipts : included_in
+
+' Admin Management Relationships
+admin ||--o{ bookings : manages
+admin ||--o{ vehicles : manages
+admin ||--o{ brands : manages
+admin ||--o{ payments : confirms
+admin ||--o{ pages : manages
+admin ||--o{ contactquery : handles
+
+' Contact Information Relationships
+contactinfo ||--o{ contactquery : references
+
+@enduml 
